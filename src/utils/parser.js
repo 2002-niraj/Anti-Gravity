@@ -73,61 +73,68 @@ export const validateJSON = (data) => {
  * @param {number} level - Current nesting level (1 for top-level).
  * @returns {string} - The converted text.
  */
-export const jsonToToon = (data, level = 1, options = { delimiter: 'comma', showLengthMarkers: false }) => {
+export const jsonToToon = (data, level = 0, options = { showLengthMarkers: false }) => {
     if (data === null) return "Data not available";
     if (data === undefined) return "";
 
-    const { delimiter = 'comma', showLengthMarkers = false } = options;
+    // Always use Tree View
+    return jsonToTree(data, level, options).trim();
+};
 
-    const getSeparator = (d) => {
-        switch (d) {
-            case 'tab': return '\t';
-            case 'pipe': return ' | ';
-            case 'narrative': return ' is ';
-            case 'comma':
-            default: return ', ';
-        }
-    };
-
-    const separator = getSeparator(delimiter);
+/**
+ * Converts JSON to Tree View format.
+ */
+const jsonToTree = (data, level = 0, options = {}) => {
+    const { showLengthMarkers = false, delimiter = ',' } = options;
+    const indent = "  ".repeat(level);
 
     let output = "";
 
     if (Array.isArray(data)) {
-        data.forEach(item => {
+        data.forEach((item, index) => {
+            // Add blank line between array items (grouping)
+            if (index > 0) output += "\n";
+
             if (typeof item === 'object' && item !== null) {
-                const itemText = jsonToToon(item, level + 1, options);
-                output += `- ${itemText.replace(/\n/g, '\n  ')}\n`;
+                output += jsonToTree(item, level, options);
             } else {
-                let line = formatValue(item);
+                let val = formatValue(item);
+                let line = `${indent}${val}`;
                 if (showLengthMarkers) line = `${line} #${line.length}`;
-                output += `- ${line}\n`;
+                output += `\n${line}`;
             }
         });
-        return output.trim();
+        return output;
     }
 
-    if (typeof data === 'object') {
-        Object.entries(data).forEach(([key, value]) => {
-            const headingPrefix = "#".repeat(level);
-
-            if (Array.isArray(value) || (typeof value === 'object' && value !== null)) {
-                output += `\n${headingPrefix} ${capitalize(key)}\n`;
-                output += jsonToToon(value, level + 1, options) + "\n";
+    if (typeof data === 'object' && data !== null) {
+        const entries = Object.entries(data);
+        entries.forEach(([key, value]) => {
+            // Check if it's an object or array (nested)
+            if (typeof value === 'object' && value !== null) {
+                let line = `${indent}${key},`;
+                if (showLengthMarkers) line = `${line} #${line.length}`;
+                output += `\n${line}`;
+                output += jsonToTree(value, level + 1, options);
             } else {
-                let line = `${capitalize(key)}${separator}${formatValue(value)}`;
-                if (delimiter === 'narrative') line += '.';
-
-                if (showLengthMarkers) {
-                    line = `${line} #${line.length}`;
-                }
-                output += `${line}\n`;
+                // Primitive value
+                let val = formatValue(value);
+                // Ensure no space after delimiter if it's a comma, based on user example "shiva,nalla"
+                // But wait, user example "niranjan,unemployed" has no space.
+                // User example: "shiva,nalla" -> "shiva,nalla"
+                // User example: "niranjan,unemployed" -> "niranjan,unemployed"
+                // My previous code had `${key}${delimiter} ${val}` (with space).
+                // The user request shows "shiva,nalla" (no space).
+                // I will remove the space.
+                let line = `${indent}${key}${delimiter}${val}`;
+                if (showLengthMarkers) line = `${line} #${line.length}`;
+                output += `\n${line}`;
             }
         });
-        return output.trim();
+        return output;
     }
 
-    return String(data);
+    return formatValue(data);
 };
 
 const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1);

@@ -3,7 +3,7 @@ import { Zap, Sun, Moon } from 'lucide-react';
 
 const Layout = ({ children, theme, toggleTheme }) => {
     return (
-        <div className="min-h-screen bg-slate-50 dark:bg-zinc-950 flex flex-col font-sans transition-colors duration-300">
+        <div className="min-h-screen flex flex-col font-sans transition-colors duration-300">
             {/* Navbar */}
             <header className="bg-white dark:bg-zinc-900 border-b border-slate-200 dark:border-zinc-800 sticky top-0 z-10 transition-colors duration-300">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">

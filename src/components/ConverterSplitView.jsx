@@ -3,7 +3,8 @@ import { AlertCircle, CheckCircle, Copy, Delete, Upload } from 'lucide-react';
 
 const ConverterSplitView = ({
     input, setInput, output, error,
-    delimiter, setDelimiter, showLengthMarkers, setShowLengthMarkers
+    delimiter, setDelimiter, showLengthMarkers, setShowLengthMarkers,
+    format, setFormat
 }) => {
     const fileInputRef = useRef(null);
     const [isDragging, setIsDragging] = useState(false);
@@ -140,13 +141,12 @@ const ConverterSplitView = ({
                             <select
                                 value={delimiter}
                                 onChange={(e) => setDelimiter(e.target.value)}
-                                className="text-xs bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded px-2 py-1 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                className="text-xs border-slate-300 rounded-md text-slate-600 dark:text-slate-400 dark:bg-zinc-800 dark:border-zinc-700 focus:ring-blue-500 focus:border-blue-500 p-1"
                                 title="Select Delimiter"
                             >
-                                <option value="comma">Comma</option>
-                                <option value="tab">Tab</option>
-                                <option value="pipe">Pipe</option>
-                                <option value="narrative">Narrative</option>
+                                <option value=",">Comma</option>
+                                <option value={"\t"}>Tab</option>
+                                <option value="|">Pipe</option>
                             </select>
                         </div>
 
@@ -157,7 +157,7 @@ const ConverterSplitView = ({
                                 onChange={(e) => setShowLengthMarkers(e.target.checked)}
                                 className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-3 h-3"
                             />
-                            <span className="text-xs text-slate-500 dark:text-slate-400">Markers</span>
+                            <span className="text-xs text-slate-500 dark:text-slate-400"> Show length markers</span>
                         </label>
 
                         <button

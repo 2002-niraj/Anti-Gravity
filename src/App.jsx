@@ -6,7 +6,14 @@ import { validateJSON, jsonToToon, getDetailedError } from './utils/parser';
 import { calculateMetrics } from './utils/metrics';
 
 function App() {
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState(`{
+  "hello": {
+    "niraj": {
+      "shiva": "nalla"
+    },
+    "niranjan": "unemployed"
+  }
+}`);
   const [output, setOutput] = useState('');
   const [error, setError] = useState(null);
   const [metrics, setMetrics] = useState({
@@ -16,8 +23,9 @@ function App() {
     efficiency: 0
   });
   const [theme, setTheme] = useState('light');
-  const [delimiter, setDelimiter] = useState('comma');
+  const [delimiter, setDelimiter] = useState(',');
   const [showLengthMarkers, setShowLengthMarkers] = useState(false);
+  const [format, setFormat] = useState('tree');
 
   useEffect(() => {
     if (theme === 'dark') {
@@ -56,7 +64,7 @@ function App() {
       setError(null);
 
       // Convert
-      const toonText = jsonToToon(parsed, 1, { delimiter, showLengthMarkers });
+      const toonText = jsonToToon(parsed, 1, { delimiter, showLengthMarkers, format });
       setOutput(toonText);
 
       // Metrics
@@ -68,7 +76,7 @@ function App() {
       setOutput('');
       setMetrics(prev => ({ ...prev, inputTokens: Math.ceil(input.length / 4) }));
     }
-  }, [input, delimiter, showLengthMarkers]);
+  }, [input, delimiter, showLengthMarkers, format]);
 
   return (
     <Layout theme={theme} toggleTheme={toggleTheme}>
@@ -89,6 +97,8 @@ function App() {
         setDelimiter={setDelimiter}
         showLengthMarkers={showLengthMarkers}
         setShowLengthMarkers={setShowLengthMarkers}
+        format={format}
+        setFormat={setFormat}
       />
     </Layout>
   );
